@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E3350D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quest Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Trainer Quest Log – To-Do 8-bit</title>
+<meta name="claude:search" content="Ứng dụng quản lý việc hằng ngày kiểu game nhập vai 8-bit cổ điển trên Game Boy. Có thẻ huấn luyện viên với level, EXP, xu và streak, danh sách nhiệm vụ, thời khóa biểu theo giờ kèm lịch tháng, và cửa hàng phần thưởng tự đặt. Giao diện pixel, âm thanh bíp 8-bit, dữ liệu mẫu có sẵn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E3350D; --red-d:#A8230A; --green:#48D858; --green-d:#2A9A38; --yellow:#FFCB05; --yellow-d:#C79A00;
+  --cream:#F8F8D8; --ink:#202020; --blue:#58A8F8; --grey:#B8B8A0; --white:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:20px}
+body{
+  font-family:'VT323','Courier New',monospace; font-size:1.1rem; color:var(--ink);
+  background:var(--cream);
+  background-image:linear-gradient(45deg,#e8e8c0 25%,transparent 25%,transparent 75%,#e8e8c0 75%),linear-gradient(45deg,#e8e8c0 25%,transparent 25%,transparent 75%,#e8e8c0 75%);
+  background-size:16px 16px;background-position:0 0,8px 8px;
+  min-height:100vh;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(150px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));line-height:1.15;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.px{font-family:'Press Start 2P',monospace;letter-spacing:0}
+.wrap{max-width:860px;margin:0 auto}
+.box{background:var(--white);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px;position:relative}
+.box.inset{box-shadow:inset 0 0 0 3px var(--cream),4px 4px 0 var(--ink)}
+.title{font-family:'Press Start 2P',monospace;font-size:.62rem;line-height:1.5;text-transform:uppercase}
+h1.title{font-size:.75rem;color:var(--white);text-shadow:2px 2px 0 var(--ink)}
+/* top bar */
+.topbar{background:var(--red);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.ball{width:22px;height:22px;border:3px solid var(--ink);background:var(--yellow);position:relative;display:inline-block;flex:none;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%)}
+.brand{display:flex;align-items:center;gap:8px}
+/* buttons */
+button,input,select{font-family:inherit;font-size:1.1rem;color:var(--ink)}
+input,select{font-size:16px}
+button{touch-action:manipulation}
+.btn{background:var(--yellow);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:4px 10px;cursor:pointer;text-transform:uppercase;font-family:'Press Start 2P',monospace;font-size:.5rem;line-height:1.6;min-height:34px}
+.btn:hover{background:#ffd93a}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn.red{background:var(--red);color:var(--white)}
+.btn.green{background:var(--green)}
+.btn.grey{background:var(--grey)}
+.btn.sm{min-height:26px;padding:2px 7px;font-size:.45rem}
+.btn:disabled{background:#ddd;color:#888;cursor:not-allowed;box-shadow:3px 3px 0 #888;border-color:#888}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible,.cal-day:focus-visible{outline:3px dashed var(--red);outline-offset:2px}
+input[type=text],input[type=number],input[type=date],select{background:var(--cream);border:3px solid var(--ink);padding:4px 6px;width:100%;min-height:34px;box-shadow:inset 3px 3px 0 rgba(0,0,0,.15);border-radius:0}
+label.f{display:block;font-size:1rem}
+label.f span{display:block;margin-bottom:2px;text-transform:uppercase;font-size:.9rem}
+.check{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.check input{width:18px;height:18px;accent-color:var(--red)}
+/* trainer card */
+.trainer{display:grid;grid-template-columns:auto 1fr;gap:12px;margin-bottom:14px;background:var(--cream)}
+.avatar{width:84px;height:98px;background:var(--blue);border:4px solid var(--ink);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;box-shadow:inset 0 -14px 0 #78c850}
+.avatar canvas{width:72px;height:84px;image-rendering:pixelated}
+.tinfo{min-width:0}
+.trow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.tname{font-family:'Press Start 2P',monospace;font-size:.65rem;cursor:pointer;word-break:break-word}
+.lvl{background:var(--ink);color:var(--yellow);padding:3px 6px;font-family:'Press Start 2P',monospace;font-size:.55rem}
+.bar-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.bar-lab{font-family:'Press Start 2P',monospace;font-size:.5rem;width:30px;flex:none}
+.bar{flex:1;height:16px;border:3px solid var(--ink);background:var(--white);position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--green);box-shadow:inset 0 -4px 0 var(--green-d);transition:width .5s steps(10)}
+.bar.exp>i{background:var(--yellow);box-shadow:inset 0 -4px 0 var(--yellow-d)}
+.bar-num{font-size:.95rem;min-width:70px;text-align:right}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:3px solid var(--ink);background:var(--white);padding:2px 8px;font-size:1.05rem;box-shadow:2px 2px 0 var(--ink);display:flex;align-items:center;gap:5px}
+.coin{display:inline-block;width:14px;height:14px;background:var(--yellow);border:3px solid var(--ink);border-radius:0;box-shadow:inset -3px -3px 0 var(--yellow-d)}
+.flame{display:inline-block;width:12px;height:16px;background:var(--red);clip-path:polygon(50% 0,100% 55%,80% 100%,20% 100%,0 55%);}
+/* tabs */
+.tabs{display:flex;gap:6px;margin-bottom:-4px;position:relative;z-index:1;flex-wrap:wrap}
+.tab{flex:1;min-width:90px;background:var(--grey);border:4px solid var(--ink);border-bottom:none;padding:8px 4px;font-family:'Press Start 2P',monospace;font-size:.5rem;cursor:pointer;text-transform:uppercase;line-height:1.5}
+.tab[aria-selected=true]{background:var(--white);padding-bottom:12px}
+.tab[aria-selected=true]::before{content:"▶ ";color:var(--red)}
+.panel{display:none}
+.panel.on{display:block}
+.panel-box{padding:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.formrow{margin-bottom:10px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+/* list items */
+.list{list-style:none;margin-top:10px}
+.item{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);background:var(--cream);padding:6px 8px;margin-bottom:8px;box-shadow:3px 3px 0 var(--ink)}
+.item .tick{width:26px;height:26px;border:3px solid var(--ink);background:var(--white);cursor:pointer;flex:none;position:relative}
+.item .tick:hover{background:var(--yellow)}
+.item.done{opacity:.6;background:#e4e4cc}
+.item.done .tick{background:var(--green);cursor:pointer}
+.tick.locked{background:#ddd!important;cursor:not-allowed!important;font-size:.75rem;line-height:1;padding:0}
+.item.done .tick::after{content:"";position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(40deg)}
+.item.done .nm{text-decoration:line-through}
+.item .nm{flex:1;min-width:0;word-break:break-word;font-size:1.25rem}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:.9rem;border:2px solid var(--ink);padding:0 5px;background:var(--white);text-transform:uppercase}
+.tag.d1{background:var(--green)} .tag.d2{background:var(--yellow)} .tag.d3{background:var(--red);color:var(--white)}
+.tag.t1{background:#a8d8f8}.tag.t2{background:#f8c8a8}.tag.t3{background:#d8c8f8}
+.x{background:var(--white);border:3px solid var(--ink);width:28px;height:28px;cursor:pointer;font-family:'Press Start 2P',monospace;font-size:.5rem;flex:none}
+.x:hover{background:var(--red);color:var(--white)}
+.empty{text-align:center;padding:16px;border:3px dashed var(--grey);color:#666;margin-top:10px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.progress-line{font-size:1.1rem}
+/* timetable */
+.tt{display:grid;grid-template-columns:260px 1fr;gap:12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-dow{font-family:'Press Start 2P',monospace;font-size:.4rem;text-align:center;padding:3px 0;background:var(--ink);color:var(--cream)}
+.cal-day{aspect-ratio:1;border:2px solid var(--ink);background:var(--white);cursor:pointer;position:relative;font-size:1rem;padding:0}
+.cal-day.out{background:#e4e4cc;color:#999}
+.cal-day.today{box-shadow:inset 0 0 0 2px var(--red)}
+.cal-day.sel{background:var(--yellow)}
+.cal-day .dot{position:absolute;right:2px;bottom:2px;width:6px;height:6px;background:var(--red);border:1px solid var(--ink)}
+.cal-day .dot.all{background:var(--green)}
+.slot{display:grid;grid-template-columns:62px 1fr;border:3px solid var(--ink);margin-bottom:-3px;background:var(--white);min-height:38px}
+.slot .hr{background:var(--ink);color:var(--yellow);font-family:'Press Start 2P',monospace;font-size:.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;padding:4px}
+.slot .hr:hover{background:var(--red);color:var(--white)}
+.slot .ev{padding:3px 6px;display:flex;flex-direction:column;gap:3px;justify-content:center}
+.slot.busy{background:#fff8c8}
+.slot .item{margin:0;box-shadow:2px 2px 0 var(--ink);padding:3px 6px}
+.slot .item .nm{font-size:1.15rem}
+.grip{cursor:grab;touch-action:none;user-select:none;flex:none;font-size:1.3rem;padding:0 4px;line-height:1}
+.slot.drop{outline:3px dashed var(--red);outline-offset:-3px;background:var(--yellow)}
+.slot .free{color:#aaa;font-size:1rem}
+.slot.now .hr{background:var(--red);color:var(--white)}
+/* shop */
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.ware{border:3px solid var(--ink);background:var(--cream);padding:8px;box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;gap:6px}
+.ware .nm{font-size:1.25rem;word-break:break-word;flex:1}
+.price{display:flex;align-items:center;gap:5px;font-size:1.2rem}
+.ware .row{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.bag li{display:flex;justify-content:space-between;gap:8px;border-bottom:2px dashed var(--grey);padding:4px 0;font-size:1.1rem}
+.bag{list-style:none;max-height:240px;overflow:auto}
+.sub{margin-top:16px}
+/* dialog */
+#dlg{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));z-index:50}
+#dlg .box{max-width:860px;margin:0 auto;background:var(--white);min-height:96px;border-width:5px;box-shadow:inset 0 0 0 3px var(--cream),5px 5px 0 var(--ink);font-size:1.3rem;padding:12px 28px 12px 14px}
+#dlg .arrow{position:absolute;right:12px;bottom:8px;width:0;height:0;border:8px solid transparent;border-top:12px solid var(--red);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#dlgtxt{white-space:pre-wrap;min-height:2.4em}
+/* level up */
+#lvl{position:fixed;inset:0;background:rgba(32,32,32,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+#lvl.on{display:flex}
+#lvl .box{max-width:420px;text-align:center;padding:20px;background:var(--yellow);border-width:5px;box-shadow:inset 0 0 0 4px var(--white),6px 6px 0 var(--ink)}
+#lvl .big{font-family:'Press Start 2P',monospace;font-size:.8rem;line-height:1.8;margin-bottom:10px;animation:pop .6s steps(4) infinite alternate}
+@keyframes pop{to{transform:scale(1.07)}}
+#lvl p{font-size:1.4rem;margin-bottom:12px}
+.star{position:absolute;width:10px;height:10px;background:var(--white);border:2px solid var(--ink);animation:tw .8s steps(2) infinite}
+@keyframes tw{50%{background:var(--red)}}
+.flash{animation:fl .4s steps(2) 2}
+@keyframes fl{50%{background:var(--yellow)}}
+.cont{font-size:1rem;color:#7a6a00;border-left:6px solid var(--yellow-d);padding-left:6px}
+.pomo{border:4px solid var(--ink);background:var(--cream);padding:14px;text-align:center;box-shadow:4px 4px 0 var(--ink);margin-bottom:12px}
+.pomo.brk{background:#d8f8d8}
+.pomo .clock{font-size:2.2rem;margin:12px 0;text-shadow:3px 3px 0 var(--grey)}
+.pomo .bar{margin:0 auto 10px;max-width:420px}
+.pomo.brk .bar>i{background:var(--green);box-shadow:inset 0 -4px 0 var(--green-d)}
+.pdots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.pdot{width:16px;height:16px;border:3px solid var(--ink);background:var(--red)}
+.pdot.off{background:var(--white)}
+.plan{border:3px dashed var(--ink);background:var(--cream);padding:8px;margin-top:10px}
+.plan li{list-style:none;display:flex;gap:6px;align-items:center;border-bottom:2px dashed var(--grey);padding:3px 0;font-size:1.05rem}
+.plan .tm{font-family:'Press Start 2P',monospace;font-size:.4rem;flex:none}
+.foot{text-align:center;font-size:.95rem;color:#555;margin-top:14px}
+@media (max-width:700px){
+  html{font-size:18px}
+  .tt{grid-template-columns:1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+  .grid3>.formrow:first-child{grid-column:1/-1}
+  .trainer{grid-template-columns:auto 1fr}
+  .avatar{width:68px;height:80px}.avatar canvas{width:56px;height:66px}
+  .tab{font-size:.42rem;min-width:70px}
+  h1.title{font-size:.6rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand"><span class="ball"></span><h1 class="title">Trainer Quest Log</h1></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="btn sm" id="btnUndo" disabled>↶ Hoàn tác</button>
+      <button class="btn sm" id="btnRedo" disabled>Làm lại ↷</button>
+      <button class="btn sm" id="btnSound" aria-pressed="true">♪ Âm: Bật</button>
+    </div>
+  </header>
+
+  <!-- TRAINER CARD -->
+  <section class="box trainer" aria-label="Thẻ huấn luyện viên">
+    <div class="avatar" title="Trainer"><canvas id="sprite" width="12" height="14"></canvas></div>
+    <div class="tinfo">
+      <div class="trow">
+        <span class="tname" id="tName" title="Bấm để đổi tên" tabindex="0" role="button"></span>
+        <span class="lvl" id="tLvl">Lv.1</span>
+      </div>
+      <div class="bar-row"><span class="bar-lab">EXP</span><div class="bar exp"><i id="expFill" style="width:0"></i></div><span class="bar-num" id="expNum"></span></div>
+      <div class="bar-row"><span class="bar-lab">HP</span><div class="bar"><i id="hpFill" style="width:0"></i></div><span class="bar-num" id="hpNum"></span></div>
+      <div class="stats">
+        <span class="chip"><span class="coin"></span><b id="coins">0</b> Coin</span>
+        <span class="chip"><span class="flame"></span><b id="streak">0</b> ngày streak</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABS -->
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="quests">Quests</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="time">Timetable</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="focus">Focus</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="mart">PokéMart</button>
+  </nav>
+
+  <main class="box panel-box" style="margin-top:0">
+
+    <!-- TAB 1 -->
+    <section class="panel on" id="p-quests" role="tabpanel">
+      <div class="title" style="margin-bottom:8px">▶ Nhiệm vụ mới</div>
+      <form id="qForm" autocomplete="off">
+        <div class="grid3">
+          <label class="f formrow"><span>Tên nhiệm vụ</span><input type="text" id="qName" maxlength="80" placeholder="VD: Làm bài tập giải tích" required></label>
+          <label class="f formrow"><span>Loại</span>
+            <select id="qType"><option value="1">Học tập</option><option value="2">Công việc</option><option value="3">Cá nhân</option></select></label>
+          <label class="f formrow"><span>Độ khó</span>
+            <select id="qDiff"><option value="1">Dễ (+15 EXP, +10 Coin)</option><option value="2">Vừa (+30 EXP, +25 Coin)</option><option value="3">Khó (+60 EXP, +50 Coin)</option></select></label>
+        </div>
+        <div class="grid4">
+          <label class="f formrow"><span>Ngày</span><input type="date" id="qDate"></label>
+          <label class="f formrow"><span>Từ giờ</span><select id="qStart"></select></label>
+          <label class="f formrow"><span>Đến giờ</span><select id="qEnd"></select></label>
+          <label class="check formrow" style="align-self:end;min-height:34px"><input type="checkbox" id="qSched" checked> Xếp vào Timetable</label>
+        </div>
+        <div class="toolbar" style="margin-top:0">
+          <label class="check"><input type="checkbox" id="qDaily"> Lặp lại hằng ngày</label>
+          <button class="btn green" type="submit">+ Thêm</button>
+        </div>
+      </form>
+
+      <div style="margin-top:16px;border-top:4px dashed var(--ink);padding-top:12px">
+        <div class="title" style="margin-bottom:6px">▶ Tự xếp lịch</div>
+        <p style="font-size:1rem;margin-bottom:8px">Xếp các Quest chưa có giờ vào khoảng trống của ngày được chọn. Việc khó được xếp sớm nhất.</p>
+        <div class="grid4">
+          <label class="f formrow"><span>Ngày</span><input type="date" id="aDate"></label>
+          <label class="f formrow"><span>Bắt đầu làm</span><select id="aStart"></select></label>
+          <label class="f formrow"><span>Dừng lúc</span><select id="aEnd"></select></label>
+          <div class="formrow" style="align-self:end"><button class="btn red" id="btnAuto" type="button" style="width:100%">⚙ Tự xếp lịch</button></div>
+        </div>
+        <div id="autoPlan"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="title">▶ Danh sách (<span id="qCount">0</span>)</div>
+        <button class="btn red sm" id="btnReset">Reset ngày mới</button>
+      </div>
+      <div class="progress-line" style="margin-top:6px"><div class="bar-row" style="margin-bottom:2px"><span class="bar-lab" style="width:auto">TIẾN ĐỘ</span><div class="bar exp" style="height:22px"><i id="qBar" style="width:0"></i><span id="qMark" style="position:absolute;left:80%;top:0;bottom:0;border-left:3px dashed var(--ink);display:none"></span></div><b class="px" id="qPct" style="font-size:.6rem;min-width:46px;text-align:right">0%</b></div><div id="qProg"></div></div>
+      <ul class="list" id="qList"></ul>
+    </section>
+
+    <!-- TAB 2 -->
+    <section class="panel" id="p-time" role="tabpanel">
+      <div class="tt">
+        <div>
+          <div class="cal-head">
+            <button class="btn sm" id="calPrev" aria-label="Tháng trước">◀</button>
+            <span class="title" id="calTitle"></span>
+            <button class="btn sm" id="calNext" aria-label="Tháng sau">▶</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <label class="f" style="margin-top:10px"><span>Chọn ngày</span><input type="date" id="tDate"></label>
+          <button class="btn sm grey" id="btnToday" style="margin-top:8px">Hôm nay</button>
+
+          <div class="title" style="margin:14px 0 8px">▶ Thêm sự kiện</div>
+          <form id="eForm" autocomplete="off">
+            <label class="f formrow"><span>Việc cần làm</span><input type="text" id="eName" maxlength="80" placeholder="VD: Học IELTS" required></label>
+            <div class="grid2">
+              <label class="f formrow"><span>Từ giờ</span><select id="eStart"></select></label>
+              <label class="f formrow"><span>Đến giờ</span><select id="eEnd"></select></label>
+              <label class="f formrow"><span>Độ khó</span><select id="eDiff"><option value="1">Dễ</option><option value="2">Vừa</option><option value="3">Khó</option></select></label>
+            </div>
+            <button class="btn green" type="submit" style="width:100%">+ Thêm vào lịch</button>
+          </form>
+        </div>
+        <div>
+          <div class="title" id="dayTitle" style="margin-bottom:8px"></div>
+          <div id="slots"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB FOCUS -->
+    <section class="panel" id="p-focus" role="tabpanel">
+      <div class="title" style="margin-bottom:8px">▶ Pomodoro Focus</div>
+      <label class="f formrow"><span>Tập trung vào</span><select id="fTarget"></select></label>
+      <div class="pomo" id="fBox">
+        <div class="title" id="fMode">FOCUS</div>
+        <div class="clock px" id="fClock">25:00</div>
+        <div class="bar exp"><i id="fFill" style="width:0"></i></div>
+        <div id="fInfo" style="min-height:1.4em"></div>
+        <div class="toolbar" style="justify-content:center">
+          <button class="btn green" id="fStart">▶ Bắt đầu</button>
+          <button class="btn grey" id="fReset">Reset</button>
+          <button class="btn grey" id="fSkip">Bỏ qua ▶▶</button>
+        </div>
+      </div>
+      <div class="title" style="margin-bottom:8px">▶ Cài đặt (phút)</div>
+      <div class="grid3" style="grid-template-columns:1fr 1fr 1fr">
+        <label class="f formrow"><span>Focus</span><input type="number" id="fFocus" min="1" max="120"></label>
+        <label class="f formrow"><span>Nghỉ ngắn</span><input type="number" id="fShort" min="1" max="60"></label>
+        <label class="f formrow"><span>Nghỉ dài</span><input type="number" id="fLong" min="1" max="90"></label>
+      </div>
+      <div class="title" style="margin-top:6px">▶ Hôm nay: <span id="fCount">0</span> Pomodoro</div>
+      <div class="pdots" id="fDots"></div>
+      <p style="margin-top:8px">Mỗi Pomodoro hoàn thành: +10 EXP, +5 Coin. Sau 4 Pomodoro sẽ được nghỉ dài.</p>
+    </section>
+
+    <!-- TAB 3 -->
+    <section class="panel" id="p-mart" role="tabpanel">
+      <div class="title" style="margin-bottom:8px">▶ Tự tạo phần thưởng</div>
+      <form id="rForm" autocomplete="off">
+        <div class="grid2" style="grid-template-columns:2fr 1fr">
+          <label class="f formrow"><span>Tên phần thưởng</span><input type="text" id="rName" maxlength="60" placeholder="VD: Chơi game 30 phút" required></label>
+          <label class="f formrow"><span>Giá (Coin)</span><input type="number" id="rCost" min="1" max="99999" value="50" required></label>
+        </div>
+        <div class="grid3" style="grid-template-columns:1fr 1fr 1fr">
+          <label class="f formrow"><span>Loại</span><select id="rKind"><option value="ent">Giải trí (game, phim)</option><option value="rest">Nghỉ ngơi (ngủ nướng, đi chơi)</option><option value="food">Ăn uống / mua sắm</option></select></label>
+          <label class="f formrow"><span>Thời lượng (phút)</span><input type="number" id="rMin" min="0" max="600" placeholder="VD: 30"></label>
+          <label class="f formrow"><span>Giá thật (VNĐ)</span><input type="number" id="rVnd" min="0" step="1000" placeholder="VD: 50000"></label>
+        </div>
+        <div class="toolbar" style="margin-top:0;justify-content:flex-start">
+          <button class="btn red" type="button" id="btnPrice">✨ Định giá tự động</button>
+          <button class="btn green" type="submit">+ Thêm vào cửa hàng</button>
+        </div>
+        <p style="margin-top:6px;font-size:1rem">Quy đổi: 1 phút giải trí = 1,7 Coin · 1 phút nghỉ ngơi = 2,7 Coin · 500đ = 1 Coin. App lấy mức cao hơn giữa giá theo thời gian và giá theo tiền thật.</p>
+      </form>
+
+      <div class="title sub">▶ Kệ hàng</div>
+      <div class="shopgrid" id="shop"></div>
+
+      <div class="title sub">▶ Túi đồ (Bag)</div>
+      <ul class="bag" id="bag"></ul>
+    </section>
+  </main>
+
+  <section class="box" id="notifBox" style="margin-top:14px">
+    <div class="title" style="margin-bottom:6px">🔔 Thông báo</div>
+    <div id="nStatus" style="margin-bottom:8px"></div>
+    <div class="toolbar" style="margin-top:0;justify-content:flex-start">
+      <button class="btn green sm" id="nOn" type="button">Bật thông báo</button>
+      <button class="btn grey sm" id="nTest" type="button">Gửi thử</button>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <label class="f formrow"><span>Nhắc trước sự kiện</span><select id="nBefore"><option value="0">Đúng giờ</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="60">60 phút</option></select></label>
+      <label class="f formrow"><span>Nhắc buổi tối lúc</span><select id="nAt"></select></label>
+    </div>
+    <label class="check" style="margin-bottom:6px"><input type="checkbox" id="nPomo"> Báo khi hết giờ Pomodoro / giờ nghỉ</label>
+    <label class="check"><input type="checkbox" id="nEve"> Nhắc buổi tối nếu còn nhiệm vụ chưa xong</label>
+    <p style="margin-top:8px;font-size:1rem">iPhone chỉ cho app web gửi thông báo khi app đang mở hoặc vừa thu nhỏ. Muốn nhắc chắc chắn cả khi đã tắt app, và hiện trên Apple Watch, hãy thêm sự kiện vào Google Calendar có đặt nhắc.</p>
+  </section>
+
+  <p class="foot">Dữ liệu được lưu trong trình duyệt (localStorage). Mẹo: bấm vào tên Trainer để đổi tên.</p>
+</div>
+
+<!-- Battle text -->
+<div id="dlg" aria-live="polite"><div class="box"><div id="dlgtxt"></div><span class="arrow"></span></div></div>
+
+<!-- Level up -->
+<div id="lvl" role="dialog" aria-modal="true">
+  <div class="box">
+    <span class="star" style="left:12px;top:12px"></span><span class="star" style="right:12px;top:20px;animation-delay:.2s"></span>
+    <span class="star" style="left:24px;bottom:14px;animation-delay:.4s"></span><span class="star" style="right:20px;bottom:10px;animation-delay:.6s"></span>
+    <div class="big">LEVEL UP!</div>
+    <p id="lvlTxt"></p>
+    <button class="btn red" id="lvlOk">OK!</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='trainerQuestLog.v1';
+var EXPV={1:15,2:30,3:60}, COINV={1:10,2:25,3:50};
+var DIFFN={1:'Dễ',2:'Vừa',3:'Khó'}, TYPEN={1:'Học tập',2:'Công việc',3:'Cá nhân'};
+
+/* ---------- helpers ---------- */
+function pad(n){return n<10?'0'+n:''+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function addDays(s,n){var p=s.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]+n);return ymd(d)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function $(id){return document.getElementById(id)}
+function need(l){return 40+l*20}
+function fmtDate(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function hm(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
+
+/* ---------- state ---------- */
+function seed(){
+  var t=today();
+  return {
+    name:'TRAINER',level:1,exp:0,coins:30,streak:0,lastDone:'',lastDay:t,sound:true,
+    quests:[
+      {id:uid(),name:'Ôn bài Giải tích 30 phút',type:1,diff:2,daily:true,done:false},
+      {id:uid(),name:'Học 20 từ vựng tiếng Anh',type:1,diff:1,daily:true,done:false},
+      {id:uid(),name:'Hoàn thành báo cáo nhóm',type:2,diff:3,daily:false,done:false},
+      {id:uid(),name:'Đi bộ / tập gym 60 phút',type:3,diff:2,daily:true,done:false}
+    ],
+    events:[
+      {id:uid(),name:'Học IELTS Listening',date:t,start:420,end:510,diff:2,done:false},
+      {id:uid(),name:'Lên lớp Giải tích',date:t,start:540,end:660,diff:2,done:false},
+      {id:uid(),name:'Làm bài nhóm',date:t,start:840,end:960,diff:3,done:false},
+      {id:uid(),name:'Tập gym',date:t,start:1080,end:1140,diff:2,done:false},
+      {id:uid(),name:'Ôn từ vựng',date:addDays(t,1),start:1200,end:1260,diff:1,done:false},
+      {id:uid(),name:'Họp nhóm online',date:addDays(t,3),start:1140,end:1230,diff:2,done:false}
+    ],
+    rewards:[
+      {id:uid(),name:'Chơi game 30 phút',cost:50},
+      {id:uid(),name:'Uống trà sữa',cost:100},
+      {id:uid(),name:'Ngủ nướng 30 phút',cost:80},
+      {id:uid(),name:'Xem 1 tập phim',cost:60}
+    ],
+    bag:[]
+  };
+}
+var S;
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.quests)return migrate(o)}}catch(e){}
+  return migrate(seed());
+}
+function migrate(o){
+  o.events.forEach(function(ev){
+    if(ev.start==null){var h=ev.hour||6;ev.start=h*60;ev.end=h*60+60;delete ev.hour}
+  });
+  if(!o.notif)o.notif={on:false,before:10,pomo:true,evening:true,at:1200};
+  if(!o.pomo)o.pomo={date:today(),count:0,focus:25,short:5,long:15};
+  if(o.pomo.date!==today()){o.pomo.date=today();o.pomo.count=0}
+  return o;
+}
+var lastSnap='',hist=[],redoSt=[];
+function save(){
+  var cur=JSON.stringify(S);
+  if(lastSnap&&cur!==lastSnap){hist.push(lastSnap);if(hist.length>50)hist.shift();redoSt=[]}
+  lastSnap=cur;
+  try{localStorage.setItem(KEY,cur)}catch(e){}
+  syncUndo();
+}
+function syncUndo(){$('btnUndo').disabled=!hist.length;$('btnRedo').disabled=!redoSt.length}
+function restore(snap){
+  S=JSON.parse(snap);lastSnap=snap;
+  try{localStorage.setItem(KEY,snap)}catch(e){}
+  syncUndo();renderAll();
+}
+S=load();
+lastSnap=JSON.stringify(S);
+
+/* ---------- audio ---------- */
+var AC=null;
+function ac(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
+  if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}
+  return AC;
+}
+function tone(f,start,dur,type,vol){
+  var c=ac();if(!c)return;
+  var o=c.createOscillator(),g=c.createGain();
+  o.type=type||'square';o.frequency.value=f;
+  var t0=c.currentTime+start;
+  g.gain.setValueAtTime(vol||0.06,t0);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+dur+0.02);
+}
+function sfx(kind){
+  if(!S.sound)return;
+  try{
+    if(kind==='click'){tone(660,0,.05)}
+    else if(kind==='done'){tone(523,0,.08);tone(659,.08,.08);tone(784,.16,.16)}
+    else if(kind==='level'){[523,659,784,1047,784,1047,1319].forEach(function(f,i){tone(f,i*.1,.12)})}
+    else if(kind==='buy'){tone(988,0,.07);tone(1319,.07,.15)}
+    else if(kind==='err'){tone(160,0,.18,'sawtooth',.07)}
+    else if(kind==='type'){tone(880,0,.02,'square',.025)}
+    else if(kind==='alarm'){for(var i=0;i<4;i++){tone(1047,i*.25,.1);tone(784,i*.25+.12,.1)}}
+  }catch(e){}
+}
+
+/* ---------- battle text ---------- */
+var typer=null;
+function say(msg,quiet){
+  var el=$('dlgtxt');clearInterval(typer);
+  var i=0;el.textContent='';
+  typer=setInterval(function(){
+    i++;el.textContent=msg.slice(0,i);
+    if(i%3===0&&!quiet)sfx('type');
+    if(i>=msg.length)clearInterval(typer);
+  },22);
+}
+
+/* ---------- sprite ---------- */
+function drawSprite(){
+  var map=[
+    '...kkkkkk...','..krrrrrrk..','.krrrwwrrrk.','.kkkkkkkkkk.',
+    '..kskssksk..','..kssssssk..','...kkssskk..','.kbbbbbbbbk.',
+    'kssbbwwbbssk','kssbbbbbbssk','.kkbbbbbbkk.','..kbbkkbbk..','..kkk..kkk..','............'];
+  var pal={k:'#202020',r:'#E3350D',w:'#FFFFFF',s:'#F8C898',b:'#3868C8'};
+  var c=$('sprite'),x=c.getContext('2d');
+  x.clearRect(0,0,12,14);
+  map.forEach(function(row,y){for(var i=0;i<12;i++){var ch=row[i];if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i,y,1,1)}}});
+}
+
+/* ---------- trainer render ---------- */
+function renderTrainer(){
+  $('tName').textContent=S.name;
+  $('tLvl').textContent='Lv.'+S.level;
+  var n=need(S.level);
+  $('expFill').style.width=Math.min(100,S.exp/n*100)+'%';
+  $('expNum').textContent=S.exp+'/'+n;
+  var pg=questProgress();
+  $('hpFill').style.width=pg.pct+'%';
+  $('hpNum').textContent=pg.pct+'%';
+  $('coins').textContent=S.coins;
+  $('streak').textContent=S.streak;
+}
+
+/* ---------- rewards logic ---------- */
+function updateStreak(){
+  var t=today();
+  if(S.lastDone===t)return;
+  S.streak=(S.lastDone===addDays(t,-1))?S.streak+1:1;
+  S.lastDone=t;
+}
+function award(name,diff){
+  var e=EXPV[diff],c=COINV[diff];
+  gain(e,c,'Bạn đã đánh bại '+name+'!\nNhận được +'+e+' EXP và +'+c+' Coin!','done');
+}
+function gain(e,c,msg,snd){
+  S.exp+=e;S.coins+=c;updateStreak();
+  var leveled=0;
+  while(S.exp>=need(S.level)){S.exp-=need(S.level);S.level++;leveled++}
+  say(msg);
+  sfx(snd||'done');
+  save();
+  if(leveled){
+    setTimeout(function(){
+      sfx('level');
+      $('lvlTxt').textContent='Congratulations! You leveled up! '+S.name+' đạt Lv.'+S.level+'!';
+      $('lvl').classList.add('on');
+      $('lvlOk').focus();
+    },500);
+  }
+}
+$('lvlOk').addEventListener('click',function(){sfx('click');$('lvl').classList.remove('on')});
+
+/* ---------- tiến độ, khóa, hoàn tác thưởng ---------- */
+function questProgress(){
+  var d=S.quests.filter(function(q){return q.daily}),o=S.quests.filter(function(q){return !q.daily});
+  var dDone=d.filter(function(q){return q.done}).length,oDone=o.filter(function(q){return q.done}).length;
+  var wd=o.length?80:100,wo=d.length?20:100,pct=0;
+  if(d.length)pct+=dDone/d.length*wd;
+  if(o.length)pct+=oDone/o.length*wo;
+  return {pct:Math.round(pct),dN:d.length,oN:o.length,dDone:dDone,oDone:oDone};
+}
+function isLocked(q){
+  if(q.daily)return false;
+  return S.quests.some(function(x){return x.daily&&!x.done});
+}
+function lockMsg(){
+  var n=S.quests.filter(function(x){return x.daily&&!x.done}).length;
+  sfx('err');say('Đang bị khóa!\nHãy hoàn thành nốt '+n+' nhiệm vụ hằng ngày trước đã.');
+}
+function canUndo(diff){
+  if(S.coins<COINV[diff]){sfx('err');say('Không thể hoàn tác: bạn đã tiêu bớt Coin rồi.\nCần ít nhất '+COINV[diff]+' Coin để thu hồi phần thưởng.');return false}
+  return true;
+}
+function unaward(name,diff){
+  var e=EXPV[diff],c=COINV[diff];
+  S.exp-=e;
+  while(S.exp<0&&S.level>1){S.level--;S.exp+=need(S.level)}
+  if(S.exp<0)S.exp=0;
+  S.coins-=c;
+  save();sfx('click');
+  say('Đã hoàn tác "'+name+'": thu hồi '+e+' EXP và '+c+' Coin.\nNhiệm vụ này chưa hoàn thành.');
+}
+
+/* ---------- new day ---------- */
+function newDay(manual){
+  var removed=0,reset=0;
+  S.quests=S.quests.filter(function(q){
+    if(q.done&&!q.daily){removed++;return false}
+    return true;
+  });
+  S.quests.forEach(function(q){if(q.done&&q.daily){q.done=false;reset++}});
+  ensureDaily();
+  S.lastDay=today();save();
+  renderAll();
+  if(manual){sfx('click');say('Ngày mới bắt đầu!\nLàm mới '+reset+' nhiệm vụ hằng ngày, dọn '+removed+' nhiệm vụ đã xong.')}
+}
+
+/* ---------- quests ---------- */
+function renderQuests(){
+  var ul=$('qList');
+  $('qCount').textContent=S.quests.length;
+  var pg=questProgress();
+  $('qBar').style.width=pg.pct+'%';$('qPct').textContent=pg.pct+'%';
+  $('qMark').style.display=(pg.dN&&pg.oN)?'block':'none';
+  $('qProg').textContent=!S.quests.length?'':(pg.pct>=100?'Hoàn thành 100%! Bạn đã dọn sạch nhiệm vụ.':(pg.dN&&pg.oN?'Hằng ngày '+pg.dDone+'/'+pg.dN+' (tối đa 80%) · Việc khác '+pg.oDone+'/'+pg.oN+(pg.dDone<pg.dN?' 🔒 mở khóa khi xong hằng ngày':' (20% còn lại)'):'Đã xong '+(pg.dDone+pg.oDone)+'/'+S.quests.length+' nhiệm vụ'));
+  if(!S.quests.length){ul.innerHTML='<li class="empty">Chưa có nhiệm vụ nào. Hãy thêm nhiệm vụ đầu tiên!</li>';return}
+  ul.innerHTML=S.quests.map(function(q){
+    var lock=!q.done&&isLocked(q);
+    return '<li class="item'+(q.done?' done':'')+'" data-id="'+q.id+'">'+
+      '<button class="tick'+(lock?' locked':'')+'" data-act="qdone" aria-label="'+(q.done?'Bỏ hoàn thành':lock?'Đang khóa':'Hoàn thành')+'" title="'+(q.done?'Bấm lại để hoàn tác':lock?'Xong việc hằng ngày trước':'Hoàn thành')+'">'+(lock?'🔒':'')+'</button>'+
+      '<div class="nm">'+esc(q.name)+'<div class="meta">'+
+        '<span class="tag t'+q.type+'">'+TYPEN[q.type]+'</span>'+
+        '<span class="tag d'+q.diff+'">'+DIFFN[q.diff]+' · +'+EXPV[q.diff]+'XP +'+COINV[q.diff]+'C</span>'+
+        (q.daily?'<span class="tag">↻ Hằng ngày</span>':'')+(lock?'<span class="tag">🔒 Xong hằng ngày trước</span>':'')+(q.start!=null?'<span class="tag">⏰ '+(q.date&&!q.daily?fmtDate(q.date)+' ':'')+hm(q.start)+'–'+hm(q.end)+'</span>':'')+(q.pomos?'<span class="tag">🍅 '+q.pomos+'</span>':'')+
+      '</div></div>'+
+      (q.done?'':'<button class="btn sm" data-act="qfocus" title="Focus Pomodoro">⏱</button>')+
+      '<button class="x" data-act="qdel" aria-label="Xóa">X</button></li>';
+  }).join('');
+}
+(function(){
+  var a='',b='',m;
+  for(m=360;m<=1425;m+=15)a+='<option value="'+m+'">'+hm(m)+'</option>';
+  for(m=375;m<=1440;m+=15)b+='<option value="'+m+'">'+hm(m)+'</option>';
+  $('qStart').innerHTML=a;$('qEnd').innerHTML=b;
+  var st=Math.min(1380,Math.max(360,(new Date().getHours()+1)*60));
+  $('qStart').value=st;$('qEnd').value=st+60;$('qDate').value=today();
+  $('qStart').addEventListener('change',function(){
+    if(+$('qEnd').value<=+this.value)$('qEnd').value=Math.min(1440,+this.value+60);
+  });
+  $('qSched').addEventListener('change',function(){
+    ['qDate','qStart','qEnd'].forEach(function(i){$(i).disabled=!$('qSched').checked});
+  });
+})();
+function ensureDaily(){
+  var n=0,t=today();
+  S.quests.forEach(function(q){
+    if(!q.daily||q.start==null)return;
+    var from=(q.date&&q.date>t)?q.date:t;
+    for(var i=0;i<30;i++){
+      var d=addDays(from,i);
+      if(S.events.some(function(e){return e.qid===q.id&&e.date===d}))continue;
+      S.events.push({id:uid(),name:q.name,date:d,start:q.start,end:q.end,diff:q.diff,done:false,qid:q.id});n++;
+    }
+  });
+  return n;
+}
+function linkedEvent(q,doneState){
+  var t=today(),l=S.events.filter(function(e){return e.qid===q.id&&e.done===doneState});
+  var td=l.find(function(e){return e.date===t});
+  if(td)return td;
+  l.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.start-b.start});
+  return doneState?l[l.length-1]:l[0];
+}
+$('qForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=$('qName').value.trim();
+  if(!name){sfx('err');return}
+  var q={id:uid(),name:name,type:+$('qType').value,diff:+$('qDiff').value,daily:$('qDaily').checked,done:false};
+  var msg='Nhiệm vụ mới xuất hiện: '+name+'!';
+  if($('qSched').checked){
+    var st=+$('qStart').value,en=+$('qEnd').value,dt=$('qDate').value||today();
+    if(en<=st){sfx('err');say('Giờ kết thúc phải sau giờ bắt đầu!');return}
+    q.start=st;q.end=en;q.date=dt;
+    var clash=S.events.some(function(x){return x.date===dt&&st<x.end&&en>x.start});
+    S.events.push({id:uid(),name:name,date:dt,start:st,end:en,diff:q.diff,done:false,qid:q.id});
+    msg+='\nĐã xếp vào Timetable: '+hm(st)+'–'+hm(en)+' ngày '+fmtDate(dt)+'.'+(clash?' (Trùng giờ với việc khác!)':'');
+  }
+  S.quests.unshift(q);
+  if(q.daily&&q.start!=null){var nAdd=ensureDaily();msg+=' Tự lặp lại thêm '+nAdd+' ngày tới.'}
+  $('qName').value='';save();sfx('click');
+  say(msg);
+  renderAll();
+});
+$('qList').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var li=b.closest('.item');if(!li)return;
+  var q=S.quests.find(function(x){return x.id===li.dataset.id});if(!q)return;
+  if(b.dataset.act==='qdone'){
+    if(!q.done){
+      if(isLocked(q)){lockMsg();return}
+      q.done=true;var le=linkedEvent(q,false);if(le)le.done=true;award(q.name,q.diff);renderAll();
+    }else{
+      if(!canUndo(q.diff))return;
+      var le2=linkedEvent(q,true);q.done=false;if(le2)le2.done=false;unaward(q.name,q.diff);renderAll();
+    }
+  }else if(b.dataset.act==='qfocus'){
+    sfx('click');P.target='q:'+q.id;showTab('focus');renderFocusSelect();
+  }else if(b.dataset.act==='qdel'){
+    S.quests=S.quests.filter(function(x){return x!==q});S.events=S.events.filter(function(x){return !(x.qid===q.id&&!x.done)});save();sfx('click');renderAll();
+  }
+});
+$('btnReset').addEventListener('click',function(){newDay(true)});
+
+/* ---------- timetable ---------- */
+var sel=today();
+var calY=new Date().getFullYear(),calM=new Date().getMonth();
+var MONTHS=['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
+var DOW=['T2','T3','T4','T5','T6','T7','CN'];
+(function(){
+  var a='',b='',m;
+  for(m=360;m<=1425;m+=15)a+='<option value="'+m+'">'+hm(m)+'</option>';
+  for(m=375;m<=1440;m+=15)b+='<option value="'+m+'">'+hm(m)+'</option>';
+  $('eStart').innerHTML=a;$('eEnd').innerHTML=b;
+  $('eStart').value=540;$('eEnd').value=600;
+  $('eStart').addEventListener('change',function(){
+    if(+$('eEnd').value<=+this.value)$('eEnd').value=Math.min(1440,+this.value+60);
+  });
+})();
+function renderCal(){
+  $('calTitle').textContent=MONTHS[calM]+' '+calY;
+  var first=new Date(calY,calM,1),offset=(first.getDay()+6)%7;
+  var days=new Date(calY,calM+1,0).getDate();
+  var map={};
+  S.events.forEach(function(ev){
+    var m=map[ev.date]||(map[ev.date]={n:0,d:0});m.n++;if(ev.done)m.d++;
+  });
+  var h=DOW.map(function(d){return '<div class="cal-dow">'+d+'</div>'}).join('');
+  for(var i=0;i<offset;i++)h+='<div></div>';
+  var t=today();
+  for(var d=1;d<=days;d++){
+    var s=calY+'-'+pad(calM+1)+'-'+pad(d),m=map[s];
+    h+='<button class="cal-day'+(s===t?' today':'')+(s===sel?' sel':'')+'" data-date="'+s+'" aria-label="Ngày '+d+'">'+d+
+       (m?'<span class="dot'+(m.d===m.n?' all':'')+'"></span>':'')+'</button>';
+  }
+  $('calGrid').innerHTML=h;
+}
+function renderSlots(){
+  $('tDate').value=sel;
+  $('dayTitle').textContent='▶ Lịch ngày '+fmtDate(sel)+(sel===today()?' (Hôm nay)':'');
+  var nd=new Date(),nowM=nd.getHours()*60+nd.getMinutes(),isToday=sel===today();
+  var evs=S.events.filter(function(e){return e.date===sel}).sort(function(a,b){return a.start-b.start});
+  var h='';
+  for(var hr=6;hr<=23;hr++){
+    var r0=hr*60,r1=r0+60;
+    var starts=evs.filter(function(e){return e.start>=r0&&e.start<r1});
+    var cont=evs.filter(function(e){return e.start<r0&&e.end>r0});
+    h+='<div class="slot'+((starts.length||cont.length)?' busy':'')+(isToday&&nowM>=r0&&nowM<r1?' now':'')+'">'+
+      '<button class="hr" data-hour="'+hr+'" title="Thêm việc vào giờ này">'+pad(hr)+':00</button><div class="ev">';
+    if(!starts.length&&!cont.length)h+='<span class="free">— trống —</span>';
+    cont.forEach(function(ev){h+='<div class="cont">↳ '+esc(ev.name)+' <small>(đến '+hm(ev.end)+')</small></div>'});
+    starts.forEach(function(ev){
+      h+='<div class="item'+(ev.done?' done':'')+'" data-id="'+ev.id+'">'+
+        (ev.done?'':'<span class="grip" title="Kéo để đổi giờ" aria-label="Kéo để đổi giờ">⠿</span>')+
+        '<button class="tick" data-act="edone" aria-label="'+(ev.done?'Bỏ hoàn thành':'Hoàn thành')+'" title="'+(ev.done?'Bấm lại để hoàn tác':'Hoàn thành')+'"></button>'+
+        '<div class="nm">'+esc(ev.name)+'<div class="meta"><span class="tag">⏰ '+hm(ev.start)+'–'+hm(ev.end)+'</span>'+
+        '<span class="tag d'+ev.diff+'">'+DIFFN[ev.diff]+' · +'+EXPV[ev.diff]+'XP +'+COINV[ev.diff]+'C</span>'+
+        (ev.pomos?'<span class="tag">🍅 '+ev.pomos+'</span>':'')+'</div></div>'+
+        (ev.done?'':'<button class="btn sm" data-act="efocus" title="Focus Pomodoro">⏱</button>')+
+        '<button class="x" data-act="edel" aria-label="Xóa">X</button></div>';
+    });
+    h+='</div></div>';
+  }
+  $('slots').innerHTML=h;
+}
+function renderTime(){renderCal();renderSlots()}
+function gotoDate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return;
+  sel=s;var p=s.split('-');calY=+p[0];calM=+p[1]-1;renderTime();
+}
+$('calPrev').addEventListener('click',function(){sfx('click');calM--;if(calM<0){calM=11;calY--}renderCal()});
+$('calNext').addEventListener('click',function(){sfx('click');calM++;if(calM>11){calM=0;calY++}renderCal()});
+$('calGrid').addEventListener('click',function(e){var b=e.target.closest('.cal-day');if(!b)return;sfx('click');gotoDate(b.dataset.date)});
+$('tDate').addEventListener('change',function(){sfx('click');gotoDate(this.value)});
+$('btnToday').addEventListener('click',function(){sfx('click');gotoDate(today())});
+$('eForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=$('eName').value.trim();if(!name){sfx('err');return}
+  var st=+$('eStart').value,en=+$('eEnd').value;
+  if(en<=st){sfx('err');say('Giờ kết thúc phải sau giờ bắt đầu!');return}
+  S.events.push({id:uid(),name:name,date:sel,start:st,end:en,diff:+$('eDiff').value,done:false});
+  $('eName').value='';save();sfx('click');
+  say('Đã thêm "'+name+'" vào lịch: '+hm(st)+' – '+hm(en)+' ngày '+fmtDate(sel)+'.');
+  renderAll();
+});
+$('slots').addEventListener('click',function(e){
+  var hb=e.target.closest('.hr');
+  if(hb){sfx('click');var hh=+hb.dataset.hour*60;$('eStart').value=hh;$('eEnd').value=hh+60;$('eName').focus();return}
+  var b=e.target.closest('button');if(!b)return;
+  var it=b.closest('.item');if(!it)return;
+  var ev=S.events.find(function(x){return x.id===it.dataset.id});if(!ev)return;
+  if(b.dataset.act==='edone'){
+    var lq=ev.qid&&S.quests.find(function(x){return x.id===ev.qid});
+    if(!ev.done){
+      if(lq&&lq.daily&&ev.date>today()){sfx('err');say('Chưa tới ngày này!\nViệc hằng ngày chỉ hoàn thành được vào đúng ngày.');return}
+      if(lq&&isLocked(lq)){lockMsg();return}
+      ev.done=true;if(lq&&(!lq.daily||ev.date===today()))lq.done=true;award(ev.name,ev.diff);renderAll();
+    }else{
+      if(!canUndo(ev.diff))return;
+      ev.done=false;if(lq&&(!lq.daily||ev.date===today()))lq.done=false;unaward(ev.name,ev.diff);renderAll();
+    }
+  }
+  else if(b.dataset.act==='efocus'){sfx('click');P.target='e:'+ev.id;showTab('focus');renderFocusSelect()}
+  else if(b.dataset.act==='edel'){S.events=S.events.filter(function(x){return x!==ev});save();sfx('click');renderAll()}
+});
+
+/* kéo thả sự kiện */
+var drag=null;
+function dropInfo(x,y){
+  var el=document.elementFromPoint(x,y),sl=el&&el.closest?el.closest('#slots .slot'):null;
+  if(!sl||!drag)return null;
+  var hr=+sl.querySelector('.hr').dataset.hour,r=sl.getBoundingClientRect();
+  var q=Math.min(3,Math.max(0,Math.floor((y-r.top)/r.height*4)));
+  var dur=drag.ev.end-drag.ev.start,st=hr*60+q*15;
+  if(st+dur>1440)st=1440-dur;
+  return {slot:sl,start:st,end:st+dur};
+}
+function clearDrop(){document.querySelectorAll('.slot.drop').forEach(function(s){s.classList.remove('drop')})}
+$('slots').addEventListener('pointerdown',function(e){
+  var g=e.target.closest('.grip');if(!g)return;
+  var it=g.closest('.item');if(!it)return;
+  var ev=S.events.find(function(x){return x.id===it.dataset.id});if(!ev||ev.done)return;
+  drag={ev:ev,el:it};it.style.opacity='.5';
+  try{g.setPointerCapture(e.pointerId)}catch(x){}
+  e.preventDefault();
+});
+document.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  clearDrop();var d=dropInfo(e.clientX,e.clientY);
+  if(d){d.slot.classList.add('drop');drag.info=d}else drag.info=null;
+});
+function endDrag(e,cancel){
+  if(!drag)return;
+  var d=cancel?null:dropInfo(e.clientX,e.clientY),ev=drag.ev;
+  clearDrop();drag.el.style.opacity='';drag=null;
+  if(d&&(d.start!==ev.start)){
+    ev.start=d.start;ev.end=d.end;save();sfx('click');
+    say('Đã chuyển "'+ev.name+'" sang '+hm(ev.start)+' – '+hm(ev.end)+'.');
+    renderAll();
+  }
+}
+document.addEventListener('pointerup',function(e){endDrag(e,false)});
+document.addEventListener('pointercancel',function(e){endDrag(e,true)});
+
+/* ---------- mart ---------- */
+function renderMart(){
+  var s=$('shop');
+  if(!S.rewards.length)s.innerHTML='<div class="empty" style="grid-column:1/-1">Kệ hàng trống. Hãy tự tạo phần thưởng cho mình!</div>';
+  else s.innerHTML=S.rewards.map(function(r){
+    var ok=S.coins>=r.cost;
+    return '<div class="ware" data-id="'+r.id+'"><div class="nm">'+esc(r.name)+'</div>'+
+      '<div class="price"><span class="coin"></span>'+r.cost+'</div>'+
+      '<div class="row"><button class="btn green sm" data-act="buy"'+(ok?'':' disabled')+'>Mua</button>'+
+      '<button class="x" data-act="rdel" aria-label="Xóa phần thưởng">X</button></div></div>';
+  }).join('');
+  var b=$('bag');
+  b.innerHTML=S.bag.length?S.bag.slice().reverse().map(function(i){
+    return '<li><span>🎁 '+esc(i.name)+'</span><span>−'+i.cost+'C · '+esc(i.when)+'</span></li>';
+  }).join(''):'<li style="border:none;color:#666">Túi đồ trống. Hãy cày Coin để đổi thưởng!</li>';
+}
+$('rForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=$('rName').value.trim(),cost=Math.floor(+$('rCost').value);
+  if(!name||!(cost>0)){sfx('err');return}
+  S.rewards.push({id:uid(),name:name,cost:cost});
+  $('rName').value='';save();sfx('click');
+  say('Đã thêm "'+name+'" vào PokéMart với giá '+cost+' Coin.');
+  renderAll();
+});
+$('shop').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var w=b.closest('.ware');if(!w)return;
+  var r=S.rewards.find(function(x){return x.id===w.dataset.id});if(!r)return;
+  if(b.dataset.act==='buy'){
+    if(S.coins<r.cost){sfx('err');say('Không đủ Coin! Cần thêm '+(r.cost-S.coins)+' Coin nữa.');return}
+    S.coins-=r.cost;
+    var d=new Date();
+    S.bag.push({name:r.name,cost:r.cost,when:pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())});
+    save();sfx('buy');say('Bạn đã nhận được '+r.name+'!\nHãy tận hưởng xứng đáng nhé!');
+    renderAll();
+  }else if(b.dataset.act==='rdel'){
+    S.rewards=S.rewards.filter(function(x){return x!==r});save();sfx('click');renderAll();
+  }
+});
+
+/* ---------- tabs ---------- */
+function showTab(n){
+  document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===n)});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id==='p-'+n)});
+  if(n==='time')renderTime();
+}
+document.querySelector('.tabs').addEventListener('click',function(e){
+  var t=e.target.closest('.tab');if(!t)return;sfx('click');showTab(t.dataset.tab);
+});
+
+/* ---------- sound toggle / name ---------- */
+function renderSound(){
+  var b=$('btnSound');b.textContent='♪ Âm: '+(S.sound?'Bật':'Tắt');b.setAttribute('aria-pressed',S.sound);
+}
+$('btnSound').addEventListener('click',function(){S.sound=!S.sound;save();renderSound();if(S.sound){ac();sfx('click')}});
+function rename(){
+  var el=$('tName');
+  if(el.querySelector('input'))return;
+  var inp=document.createElement('input');inp.type='text';inp.maxLength=14;inp.value=S.name;inp.style.width='170px';
+  el.textContent='';el.appendChild(inp);inp.focus();inp.select();
+  function done(ok){
+    if(ok){var v=inp.value.trim();if(v)S.name=v.toUpperCase();save()}
+    renderTrainer();sfx('click');
+  }
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')done(true);else if(e.key==='Escape')done(false)});
+  inp.addEventListener('blur',function(){done(true)});
+}
+$('btnUndo').addEventListener('click',function(){
+  if(!hist.length)return;
+  redoSt.push(lastSnap);restore(hist.pop());sfx('click');say('Đã hoàn tác thao tác vừa rồi.');
+});
+$('btnRedo').addEventListener('click',function(){
+  if(!redoSt.length)return;
+  hist.push(lastSnap);restore(redoSt.pop());sfx('click');say('Đã làm lại thao tác.');
+});
+$('tName').addEventListener('click',rename);
+$('tName').addEventListener('keydown',function(e){if(e.key==='Enter')rename()});
+
+/* ---------- định giá phần thưởng ---------- */
+var RATE={ent:1.7,rest:2.7,food:0};
+function round5(x){return Math.max(5,Math.round(x/5)*5)}
+$('btnPrice').addEventListener('click',function(){
+  var kind=$('rKind').value,min=+$('rMin').value||0,vnd=+$('rVnd').value||0;
+  var byTime=min*RATE[kind],byMoney=vnd/500;
+  if(byTime<=0&&byMoney<=0){sfx('err');say('Hãy nhập thời lượng (phút) hoặc giá thật (VNĐ) để mình định giá nhé!');return}
+  var price=round5(Math.max(byTime,byMoney));
+  $('rCost').value=price;sfx('buy');
+  var why=byMoney>byTime?('theo giá tiền thật '+vnd.toLocaleString('vi-VN')+'đ (500đ = 1 Coin)'):('theo thời lượng '+min+' phút');
+  say('Định giá: '+price+' Coin ('+why+').\nBằng khoảng '+Math.ceil(price/25)+' nhiệm vụ Vừa hoặc '+Math.ceil(price/5)+' Pomodoro.');
+});
+
+/* ---------- tự xếp lịch ---------- */
+(function(){
+  var a='',b='',m;
+  for(m=360;m<=1380;m+=30)a+='<option value="'+m+'">'+hm(m)+'</option>';
+  for(m=420;m<=1440;m+=30)b+='<option value="'+m+'">'+hm(m)+'</option>';
+  $('aStart').innerHTML=a;$('aEnd').innerHTML=b;$('aStart').value=480;$('aEnd').value=1320;$('aDate').value=today();
+})();
+var plan=null;
+var ADUR={3:90,2:60,1:30},GAP=15;
+function c15(x){return Math.ceil(x/15)*15}
+function makePlan(date,ws,we){
+  var busy=S.events.filter(function(e){return e.date===date}).map(function(e){return [e.start,e.end]});
+  var qs=S.quests.filter(function(q){
+    return !q.done&&!S.events.some(function(e){return e.qid===q.id&&!e.done});
+  }).sort(function(a,b){return b.diff-a.diff});
+  var nd=new Date(),from=ws;
+  if(date===today())from=Math.max(ws,c15(nd.getHours()*60+nd.getMinutes()));
+  var placed=[],left=[];
+  qs.forEach(function(q){
+    var d=ADUR[q.diff],c=from;
+    for(;;){
+      if(c+d>we){c=-1;break}
+      var hit=null;
+      busy.sort(function(x,y){return x[0]-y[0]});
+      for(var i=0;i<busy.length;i++){var bz=busy[i];if(c<bz[1]+GAP&&c+d>bz[0]-GAP){hit=bz;break}}
+      if(!hit)break;
+      c=c15(hit[1]+GAP);
+    }
+    if(c<0)left.push(q);
+    else{busy.push([c,c+d]);placed.push({q:q,start:c,end:c+d})}
+  });
+  placed.sort(function(x,y){return x.start-y.start});
+  return {date:date,placed:placed,left:left};
+}
+function renderPlan(){
+  var el=$('autoPlan');
+  if(!plan){el.innerHTML='';return}
+  var h='<div class="plan"><div class="title" style="margin-bottom:6px">Đề xuất ngày '+fmtDate(plan.date)+'</div><ul>';
+  plan.placed.forEach(function(p){
+    h+='<li><span class="tm">'+hm(p.start)+'–'+hm(p.end)+'</span><span style="flex:1">'+esc(p.q.name)+'</span><span class="tag d'+p.q.diff+'">'+DIFFN[p.q.diff]+'</span></li>';
+  });
+  plan.left.forEach(function(q){h+='<li style="color:#a00"><span class="tm">HẾT CHỖ</span><span style="flex:1">'+esc(q.name)+'</span></li>'});
+  h+='</ul>';
+  if(plan.placed.length)h+='<div class="toolbar" style="margin-top:8px"><button class="btn green sm" id="planOk" type="button">✔ Áp dụng</button><button class="btn grey sm" id="planNo" type="button">Hủy</button></div>';
+  h+='</div>';
+  el.innerHTML=h;
+}
+$('btnAuto').addEventListener('click',function(){
+  var ws=+$('aStart').value,we=+$('aEnd').value;
+  if(we-ws<30){sfx('err');say('Khoảng làm việc quá ngắn!');return}
+  var ad=$('aDate').value||today();
+  if(ad<today()){sfx('err');say('Không thể xếp lịch cho ngày đã qua.');return}
+  plan=makePlan(ad,ws,we);sfx('click');
+  if(!plan.placed.length&&!plan.left.length){say('Không có Quest nào cần xếp (tất cả đã xong hoặc đã có trong lịch).');plan=null;renderPlan();return}
+  if(!plan.placed.length&&!plan.left.length)say('Không có Quest nào cần xếp (tất cả đã xong hoặc đã có trong lịch).');
+  else say('Đã tạo đề xuất cho '+plan.placed.length+' nhiệm vụ'+(plan.left.length?', còn '+plan.left.length+' việc không đủ chỗ.':'.')+'\nXem lại rồi bấm Áp dụng nhé!');
+  renderPlan();
+});
+$('autoPlan').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b||!plan)return;
+  if(b.id==='planOk'){
+    plan.placed.forEach(function(p){
+      S.events.push({id:uid(),name:p.q.name,date:plan.date,start:p.start,end:p.end,diff:p.q.diff,done:false,qid:p.q.id});
+    });
+    var n=plan.placed.length;plan=null;save();sfx('buy');
+    say('Đã xếp '+n+' nhiệm vụ vào lịch!');renderAll();
+  }else if(b.id==='planNo'){plan=null;sfx('click');renderPlan()}
+});
+
+/* ---------- pomodoro ---------- */
+var P={mode:'focus',running:false,endAt:0,left:0,cycle:0,iv:null,target:''};
+var MODEN={focus:'FOCUS – TẬP TRUNG',short:'NGHỈ NGẮN',long:'NGHỈ DÀI'};
+function pdur(m){var p=S.pomo;return (m==='focus'?p.focus:m==='short'?p.short:p.long)*60}
+P.left=pdur('focus');
+function fmtT(x){return pad(Math.floor(x/60))+':'+pad(x%60)}
+function findTarget(v){
+  if(!v)return null;var p=v.split(':');
+  return (p[0]==='q'?S.quests:S.events).find(function(x){return x.id===p[1]})||null;
+}
+function renderFocusSelect(){
+  var t=today();
+  var h='<option value="">— Không gắn nhiệm vụ —</option>';
+  var qs=S.quests.filter(function(q){return !q.done});
+  if(qs.length)h+='<optgroup label="Quests">'+qs.map(function(q){return '<option value="q:'+q.id+'">'+esc(q.name)+'</option>'}).join('')+'</optgroup>';
+  var es=S.events.filter(function(e){return !e.done&&e.date===t}).sort(function(a,b){return a.start-b.start});
+  if(es.length)h+='<optgroup label="Lịch hôm nay">'+es.map(function(e){return '<option value="e:'+e.id+'">'+hm(e.start)+'–'+hm(e.end)+' '+esc(e.name)+'</option>'}).join('')+'</optgroup>';
+  $('fTarget').innerHTML=h;
+  if(!findTarget(P.target))P.target='';
+  $('fTarget').value=P.target;
+}
+function renderTimer(){
+  var total=pdur(P.mode);
+  $('fMode').textContent=MODEN[P.mode];
+  $('fClock').textContent=fmtT(P.left);
+  $('fFill').style.width=(total?(1-P.left/total)*100:0)+'%';
+  $('fBox').classList.toggle('brk',P.mode!=='focus');
+  $('fStart').textContent=P.running?'❚❚ Tạm dừng':'▶ Bắt đầu';
+  var t=findTarget(P.target);
+  $('fInfo').textContent=(P.mode==='focus'?(t?'Đang tập trung: '+t.name:'Tập trung không gắn nhiệm vụ'):'Nghỉ ngơi một chút nhé!')+'  ·  Chu kỳ '+(P.cycle%4)+'/4';
+  $('fCount').textContent=S.pomo.count;
+  var d='';for(var i=0;i<Math.max(4,S.pomo.count);i++)d+='<span class="pdot'+(i<S.pomo.count?'':' off')+'"></span>';
+  $('fDots').innerHTML=d;
+  $('fFocus').value=S.pomo.focus;$('fShort').value=S.pomo.short;$('fLong').value=S.pomo.long;
+  document.title=P.running?fmtT(P.left)+' – '+MODEN[P.mode]:'Trainer Quest Log – To-Do 8-bit';
+}
+function pTick(){
+  P.left=Math.max(0,Math.round((P.endAt-Date.now())/1000));
+  if(P.left<=0){pComplete();return}
+  $('fClock').textContent=fmtT(P.left);
+  var total=pdur(P.mode);$('fFill').style.width=((1-P.left/total)*100)+'%';
+  document.title=fmtT(P.left)+' – '+MODEN[P.mode];
+}
+function pStop(){clearInterval(P.iv);P.running=false}
+function pStart(){
+  if(P.running)return;
+  ac();
+  P.endAt=Date.now()+P.left*1000;P.running=true;
+  clearInterval(P.iv);P.iv=setInterval(pTick,250);
+  sfx('click');renderTimer();
+}
+function pPause(){
+  if(!P.running)return;
+  P.left=Math.max(0,Math.round((P.endAt-Date.now())/1000));
+  pStop();sfx('click');renderTimer();
+}
+function pNext(){
+  if(P.mode==='focus')P.mode=(P.cycle%4===0&&P.cycle>0)?'long':'short';
+  else P.mode='focus';
+  P.left=pdur(P.mode);
+}
+function pComplete(){
+  pStop();
+  if(P.mode==='focus'){
+    P.cycle++;S.pomo.count++;
+    notifyNow('🍅 Pomodoro hoàn thành','Nghỉ một chút nhé! +10 EXP, +5 Coin','pomo-'+Date.now());
+    var t=findTarget(P.target);
+    if(t)t.pomos=(t.pomos||0)+1;
+    pNext();
+    gain(10,5,'Pomodoro hoàn thành'+(t?' cho "'+t.name+'"':'')+'!\nNhận được +10 EXP và +5 Coin. Nghỉ '+Math.round(P.left/60)+' phút nhé!','alarm');
+    renderAll();
+  }else{
+    pNext();sfx('alarm');
+    notifyNow('⏰ Hết giờ nghỉ','Sẵn sàng cho Pomodoro tiếp theo chưa?','pomo-'+Date.now());
+    say('Hết giờ nghỉ! Sẵn sàng cho Pomodoro tiếp theo chưa?');
+    renderTimer();
+  }
+}
+$('fStart').addEventListener('click',function(){P.running?pPause():pStart()});
+$('fReset').addEventListener('click',function(){pStop();P.left=pdur(P.mode);sfx('click');renderTimer()});
+$('fSkip').addEventListener('click',function(){pStop();pNext();sfx('click');renderTimer()});
+$('fTarget').addEventListener('change',function(){P.target=this.value;sfx('click');renderTimer()});
+[['fFocus','focus',120],['fShort','short',60],['fLong','long',90]].forEach(function(c){
+  $(c[0]).addEventListener('change',function(){
+    var v=Math.floor(+this.value);if(!(v>=1))v=1;if(v>c[2])v=c[2];
+    S.pomo[c[1]]=v;save();
+    if(!P.running&&P.mode===c[1])P.left=pdur(P.mode);
+    renderTimer();
+  });
+});
+
+/* ---------- thông báo ---------- */
+function nSupported(){return 'Notification' in window}
+function notifyNow(title,body,tag){
+  if(!S.notif||!S.notif.on)return;
+  if(tag&&tag.indexOf('pomo')===0&&!S.notif.pomo)return;
+  if(!nSupported()||Notification.permission!=='granted')return;
+  var opts={body:body,tag:tag,icon:'icon-192.png',badge:'icon-192.png'};
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){
+      navigator.serviceWorker.getRegistration().then(function(r){
+        if(r)r.showNotification(title,opts);
+        else{try{new Notification(title,opts)}catch(e){}}
+      });
+    }else new Notification(title,opts);
+  }catch(e){}
+}
+function getNotified(){try{return JSON.parse(localStorage.getItem('tql.notified')||'{}')}catch(e){return{}}}
+function markNotified(k){
+  var o=getNotified(),now=Date.now();
+  Object.keys(o).forEach(function(x){if(now-o[x]>3*86400000)delete o[x]});
+  o[k]=now;try{localStorage.setItem('tql.notified',JSON.stringify(o))}catch(e){}
+}
+function checkReminders(){
+  if(!S.notif||!S.notif.on)return;
+  var nd=new Date(),t=today(),nowM=nd.getHours()*60+nd.getMinutes(),seen=getNotified();
+  S.events.forEach(function(ev){
+    if(ev.done||ev.date!==t)return;
+    var k='ev-'+ev.id+'-'+t;
+    if(seen[k])return;
+    if(nowM>=ev.start-S.notif.before&&nowM<ev.end){
+      markNotified(k);
+      var left=ev.start-nowM;
+      var title=(left>0?'Sắp tới: ':'Đến giờ: ')+ev.name;
+      var body=hm(ev.start)+'–'+hm(ev.end)+(left>0?' · còn '+left+' phút':'');
+      notifyNow(title,body,k);
+      say(title+'\n'+body,true);
+    }
+  });
+  if(S.notif.evening&&nowM>=S.notif.at&&nowM<S.notif.at+120){
+    var k2='eve-'+t;
+    if(!seen[k2]){
+      markNotified(k2);
+      var n=S.quests.filter(function(q){return !q.done}).length;
+      if(n)notifyNow('Còn '+n+' nhiệm vụ hôm nay','Mở app để hoàn thành nốt nhé!',k2);
+    }
+  }
+}
+(function(){
+  var h='',m;
+  for(m=1080;m<=1350;m+=30)h+='<option value="'+m+'">'+hm(m)+'</option>';
+  $('nAt').innerHTML=h;
+})();
+function renderNotif(){
+  var st=$('nStatus'),n=S.notif;
+  if(!nSupported()){
+    st.textContent='Trình duyệt này chưa hỗ trợ thông báo. Trên iPhone (iOS 16.4 trở lên): Safari > Chia sẻ > Thêm vào Màn hình chính, rồi mở app từ biểu tượng đó.';
+    $('nOn').disabled=true;$('nTest').disabled=true;
+  }else if(Notification.permission==='denied'){
+    st.textContent='Bạn đã chặn thông báo. Vào Cài đặt iPhone > Thông báo > Quest Log để bật lại.';
+    $('nOn').disabled=true;$('nTest').disabled=true;
+  }else{
+    var on=n.on&&Notification.permission==='granted';
+    st.textContent=on?'Thông báo đang BẬT.':'Thông báo đang TẮT.';
+    $('nOn').textContent=on?'Tắt thông báo':'Bật thông báo';
+    $('nOn').disabled=false;$('nTest').disabled=!on;
+  }
+  $('nBefore').value=String(n.before);$('nAt').value=String(n.at);
+  $('nPomo').checked=!!n.pomo;$('nEve').checked=!!n.evening;
+}
+$('nOn').addEventListener('click',function(){
+  sfx('click');
+  if(S.notif.on){S.notif.on=false;save();renderNotif();return}
+  if(!nSupported())return;
+  var go=function(p){
+    if(p==='granted'){S.notif.on=true;save();notifyNow('Quest Log','Thông báo đã được bật!','test-'+Date.now());say('Đã bật thông báo!')}
+    renderNotif();
+  };
+  try{
+    var r=Notification.requestPermission(go);
+    if(r&&r.then)r.then(go);
+  }catch(e){renderNotif()}
+});
+$('nTest').addEventListener('click',function(){sfx('click');notifyNow('Quest Log','Đây là thông báo thử.','test-'+Date.now())});
+$('nBefore').addEventListener('change',function(){S.notif.before=+this.value;save()});
+$('nAt').addEventListener('change',function(){S.notif.at=+this.value;save()});
+$('nPomo').addEventListener('change',function(){S.notif.pomo=this.checked;save()});
+$('nEve').addEventListener('change',function(){S.notif.evening=this.checked;save()});
+setInterval(checkReminders,20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkReminders()});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+}
+
+/* ---------- render all / init ---------- */
+function renderAll(){
+  renderTrainer();renderQuests();renderMart();renderFocusSelect();renderTimer();renderNotif();
+  if($('p-time').classList.contains('on'))renderTime();
+  renderSound();
+}
+document.addEventListener('pointerdown',function(){ac()},{once:true});
+
+drawSprite();
+ensureDaily();lastSnap=JSON.stringify(S);
+if(S.lastDay!==today()){newDay(false);say('Chào mừng quay lại, '+S.name+'!\nNgày mới đã bắt đầu, các nhiệm vụ hằng ngày đã được làm mới.',true)}
+else say('Một Trainer hoang dã xuất hiện!\nHãy hoàn thành nhiệm vụ để lên cấp, '+S.name+'!',true);
+renderAll();
+renderTime();
+checkReminders();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+TRAINER QUEST LOG - CÀI LÊN IPHONE NHƯ MỘT APP (PWA)
+
+BƯỚC 1. Đưa thư mục này lên một địa chỉ https (miễn phí)
+Cách dễ nhất, không cần tài khoản dev, không cần Mac:
+  - Netlify Drop: vào app.netlify.com/drop, kéo cả thư mục này (đã giải nén) vào ô tải lên.
+    Bạn sẽ nhận một địa chỉ dạng https://ten-gi-do.netlify.app
+  - Hoặc GitHub Pages / Cloudflare Pages: tải 6 file lên một kho mã rồi bật Pages.
+Bắt buộc phải là https thì iPhone mới cho thông báo và chạy offline.
+
+BƯỚC 2. Thêm vào Màn hình chính (trên iPhone, dùng Safari)
+  1. Mở địa chỉ vừa có bằng Safari.
+  2. Bấm nút Chia sẻ (hình vuông có mũi tên lên).
+  3. Chọn "Thêm vào Màn hình chính" > Thêm.
+  4. Từ giờ mở app bằng biểu tượng ngôi sao trên Màn hình chính. App chạy toàn màn hình, không có thanh Safari, và dùng được khi không có mạng.
+
+BƯỚC 3. Bật thông báo (iOS 16.4 trở lên)
+  - Mở app TỪ BIỂU TƯỢNG trên Màn hình chính (mở trong Safari sẽ không bật được).
+  - Kéo xuống cuối trang, mục "Thông báo", bấm "Bật thông báo" rồi chọn Cho phép.
+  - Chọn nhắc trước sự kiện bao nhiêu phút, giờ nhắc buổi tối, và báo hết giờ Pomodoro.
+
+APPLE WATCH
+  Thông báo của app sẽ tự hiện trên Apple Watch khi iPhone đang khóa, giống mọi thông báo iPhone khác. Không có app riêng trên đồng hồ.
+
+GIỚI HẠN CẦN BIẾT
+  - Không có máy chủ đẩy tin, nên nhắc sự kiện và Pomodoro chỉ chạy khi app đang mở hoặc vừa thu nhỏ. Tắt hẳn app thì iPhone không đánh thức nó dậy để báo.
+  - Muốn nhắc chắc chắn kể cả khi tắt app: tạo sự kiện trong Google Calendar có đặt nhắc. Lịch của iPhone sẽ báo và báo luôn trên Apple Watch.
+  - Dữ liệu lưu ngay trên iPhone (localStorage), không đồng bộ giữa các thiết bị. Xóa dữ liệu Safari hoặc gỡ app sẽ mất dữ liệu.
+  - Muốn cập nhật bản mới: tải lại 6 file lên cùng chỗ, mở app 2 lần để bản mới thay bản cũ.
