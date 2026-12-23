@@ -1,0 +1,63 @@
+TRAINER QUEST LOG TRÊN VERCEL - CÓ TÀI KHOẢN ĐĂNG NHẬP, DỮ LIỆU LƯU THEO TÀI KHOẢN
+
+Bạn sẽ có một địa chỉ dạng https://ten-cua-ban.vercel.app. Mở nó trên điện thoại (Android, iPhone) hay máy tính đều là cùng
+một app. Đăng nhập cùng một tài khoản thì dữ liệu giống nhau trên mọi thiết bị, vẫn dùng offline được.
+Làm theo 4 bước, khoảng 15 phút, miễn phí.
+
+BƯỚC 1. Đưa mã lên GitHub
+  1. Tạo tài khoản github.com (nếu chưa có), bấm New repository, đặt tên quest-log, chọn Private, bấm Create.
+  2. Giải nén gói này. Trong repo bấm "uploading an existing file", kéo vào TẤT CẢ các file và thư mục:
+       index.html, manifest.webmanifest, sw.js, 3 file icon, vercel.json, package.json,
+       thư mục api (auth.js, sync.js) và thư mục lib (common.js).
+     Phải giữ nguyên cấu trúc thư mục. Bấm Commit changes.
+
+BƯỚC 2. Tạo project trên Vercel
+  1. Vào vercel.com, đăng nhập bằng GitHub.
+  2. Add New > Project > chọn repo quest-log > Deploy. Không cần đổi cài đặt nào.
+
+BƯỚC 3. Bật nơi lưu dữ liệu và đặt khóa bí mật
+  1. Trong project, vào tab Storage > Create Database > chọn Upstash (Redis) > Free > Create,
+     rồi Connect Project, chọn project quest-log. Vercel tự thêm KV_REST_API_URL và KV_REST_API_TOKEN.
+  2. Vào Settings > Environment Variables, thêm:
+       AUTH_SECRET = một chuỗi ngẫu nhiên dài từ 32 ký tự trở lên (gõ lung tung chữ và số, đừng dùng mật khẩu của bạn).
+                     Chuỗi này dùng để ký phiên đăng nhập. KHÔNG chia sẻ, và đừng đổi sau này
+                     (đổi thì mọi người bị đăng xuất, dữ liệu vẫn còn).
+       INVITE_CODE = (tùy chọn, nên đặt) một mã mời. Ai muốn tạo tài khoản phải nhập mã này.
+                     Nếu không đặt, bất kỳ ai biết địa chỉ app đều tạo được tài khoản và dùng dung lượng của bạn.
+  3. Vào Deployments > bấm ... ở bản mới nhất > Redeploy để các biến có hiệu lực.
+
+BƯỚC 4. Tạo tài khoản và đăng nhập
+  1. Mở địa chỉ .vercel.app. Lần đầu app tự hiện hộp "Tài khoản".
+  2. Bấm "Tạo tài khoản": đặt tên đăng nhập (3-24 ký tự, chữ thường, số, _ . -) và mật khẩu từ 8 ký tự
+     (nhập thêm mã mời nếu bạn đã đặt INVITE_CODE).
+     Dữ liệu đang có trên máy sẽ được đưa lên tài khoản mới.
+  3. Trên thiết bị khác: mở cùng địa chỉ > "Đăng nhập" bằng tài khoản đó.
+  Sau này mở lại hộp tài khoản bằng biểu tượng 🔔 > "Tài khoản & đồng bộ".
+  Không muốn dùng tài khoản thì bấm "Dùng không cần tài khoản" (dữ liệu chỉ nằm trên máy đó).
+
+CÀI THÀNH APP TRÊN TỪNG THIẾT BỊ
+  iPhone:   mở bằng Safari > Chia sẻ > Thêm vào Màn hình chính. Mở app từ biểu tượng đó để bật thông báo (iOS 16.4 trở lên).
+  Android:  mở bằng Chrome > menu ⋮ > "Cài đặt ứng dụng" (hoặc "Thêm vào màn hình chính").
+  Máy tính: mở bằng Chrome hoặc Edge, bấm biểu tượng cài đặt ở cuối thanh địa chỉ > Cài đặt. Hoặc cứ dùng trên trình duyệt.
+  Safari trên Mac: File > Thêm vào Dock.
+
+DÙNG OFFLINE VÀ TỰ ĐỒNG BỘ LẠI
+  - Sau lần mở đầu tiên có mạng, app mở được khi không có mạng. Mọi thao tác lưu ngay trong máy.
+  - Khi có mạng trở lại, app tự đẩy dữ liệu lên tài khoản (thử lại mỗi 30 giây) rồi các thiết bị khác tự nhận.
+  - Đăng nhập, tạo tài khoản và đăng xuất cần có mạng.
+  - Nếu CÙNG LÚC hai thiết bị đều sửa lúc offline, thiết bị đồng bộ sau cùng sẽ ghi đè thiết bị kia (chưa gộp từng mục).
+    Cách tránh: trước khi chuyển máy, đợi dòng trạng thái báo "Đã lưu lên đám mây".
+
+BẢO MẬT VÀ GIỚI HẠN CẦN BIẾT
+  - Mật khẩu được băm (scrypt) trước khi lưu, không ai đọc lại được mật khẩu gốc, kể cả bạn. Đăng nhập sai 8 lần sẽ bị khóa 15 phút.
+  - KHÔNG có chức năng quên mật khẩu (app không dùng email). Quên mật khẩu thì tài khoản đó không vào lại được.
+    (Người quản lý Vercel có thể xóa tài khoản trong Redis để bạn tạo lại, dữ liệu cũ mất.)
+  - Chủ project Vercel (bạn) xem được dữ liệu trong Redis. Nếu cho người khác dùng, hãy nói rõ điều này với họ.
+  - Dữ liệu truyền qua https. Phiên đăng nhập kéo dài 90 ngày trên mỗi thiết bị.
+  - Đăng xuất sẽ xóa dữ liệu trên máy đó (dữ liệu vẫn nằm trong tài khoản). Nếu còn thay đổi chưa đồng bộ, app sẽ cảnh báo.
+  - Đăng nhập tài khoản khác trên cùng máy sẽ xóa dữ liệu của tài khoản trước trên máy đó (vẫn còn trên máy chủ).
+  - Thông báo chỉ hoạt động khi app đang mở hoặc vừa thu nhỏ. Muốn nhắc chắc chắn cả khi tắt app, đặt nhắc trong Google Calendar.
+  - Cập nhật bản mới: upload lại file lên GitHub, Vercel tự triển khai. Mở app 2 lần để bản mới thay bản cũ.
+
+CHUYỂN DỮ LIỆU TỪ BẢN CŨ (artifact trên claude.ai)
+  Bản cũ: ⚙ > Sao chép bản sao lưu. Bản mới: 🔔 > dán vào ô "Lưu trữ" > Khôi phục. Rồi đăng nhập để đồng bộ.
