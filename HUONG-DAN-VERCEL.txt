@@ -35,6 +35,12 @@ BƯỚC 4. Tạo tài khoản và đăng nhập
   Sau này mở lại hộp tài khoản bằng biểu tượng 🔔 > "Tài khoản & đồng bộ".
   Không muốn dùng tài khoản thì bấm "Dùng không cần tài khoản" (dữ liệu chỉ nằm trên máy đó).
 
+CÀI THÀNH APP TRÊN ĐIỆN THOẠI (cách ngắn gọn)
+  - Đây là app web (PWA): cài trực tiếp từ trình duyệt, không cần App Store hay Google Play, không tốn phí tài khoản nhà phát triển.
+  - iPhone: phải mở bằng Safari > nút Chia sẻ > "Thêm vào Màn hình chính" > Thêm. (Mở bằng Chrome trên iPhone không cài được.)
+  - Android: mở bằng Chrome > menu ⋮ > "Cài đặt ứng dụng" (hoặc "Thêm vào màn hình chính").
+  - Sau khi cài, mở app từ biểu tượng trên màn hình chính: app chạy toàn màn hình như app thật.
+
 CÀI THÀNH APP TRÊN TỪNG THIẾT BỊ
   iPhone:   mở bằng Safari > Chia sẻ > Thêm vào Màn hình chính. Mở app từ biểu tượng đó để bật thông báo (iOS 16.4 trở lên).
   Android:  mở bằng Chrome > menu ⋮ > "Cài đặt ứng dụng" (hoặc "Thêm vào màn hình chính").

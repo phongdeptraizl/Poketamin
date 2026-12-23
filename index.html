@@ -253,8 +253,8 @@ label.f span{display:block;margin-bottom:2px;text-transform:uppercase;font-size:
         </div>
         <div class="grid4">
           <label class="f formrow"><span>Ngày</span><input type="date" id="qDate"></label>
-          <label class="f formrow"><span>Từ giờ</span><input type="time" id="qStart" step="60" required></label>
-          <label class="f formrow"><span>Đến giờ</span><input type="time" id="qEnd" step="60" required></label>
+          <label class="f formrow"><span>Từ giờ</span><input type="time" id="qStart" step="60"></label>
+          <label class="f formrow"><span>Đến giờ</span><input type="time" id="qEnd" step="60"></label>
           <label class="check formrow" style="align-self:end;min-height:34px"><input type="checkbox" id="qSched" checked> Xếp vào Timetable</label>
         </div>
         <div class="toolbar" style="margin-top:0">
@@ -272,8 +272,8 @@ label.f span{display:block;margin-bottom:2px;text-transform:uppercase;font-size:
         <p style="font-size:1rem;margin-bottom:8px">Xếp các Quest chưa có giờ vào khoảng trống của ngày được chọn. Việc khó được xếp sớm nhất.</p>
         <div class="grid4">
           <label class="f formrow"><span>Ngày</span><input type="date" id="aDate"></label>
-          <label class="f formrow"><span>Bắt đầu làm</span><input type="time" id="aStart" step="60" required></label>
-          <label class="f formrow"><span>Dừng lúc</span><input type="time" id="aEnd" step="60" required></label>
+          <label class="f formrow"><span>Bắt đầu làm</span><input type="time" id="aStart" step="60"></label>
+          <label class="f formrow"><span>Dừng lúc</span><input type="time" id="aEnd" step="60"></label>
           <div class="formrow" style="align-self:end"><button class="btn red" id="btnAuto" type="button" style="width:100%">⚙ Tự xếp lịch</button></div>
         </div>
         <div id="autoPlan"></div>
@@ -304,8 +304,8 @@ label.f span{display:block;margin-bottom:2px;text-transform:uppercase;font-size:
           <form id="eForm" autocomplete="off">
             <label class="f formrow"><span>Việc cần làm</span><input type="text" id="eName" maxlength="80" placeholder="VD: Học IELTS" required></label>
             <div class="grid2">
-              <label class="f formrow"><span>Từ giờ</span><input type="time" id="eStart" step="60" required></label>
-              <label class="f formrow"><span>Đến giờ</span><input type="time" id="eEnd" step="60" required></label>
+              <label class="f formrow"><span>Từ giờ</span><input type="time" id="eStart" step="60"></label>
+              <label class="f formrow"><span>Đến giờ</span><input type="time" id="eEnd" step="60"></label>
               <label class="f formrow"><span>Độ khó</span><select id="eDiff"><option value="1">Dễ</option><option value="2">Vừa</option><option value="3">Khó</option></select></label>
             </div>
             <button class="btn green" type="submit" style="width:100%">+ Thêm vào lịch</button>
@@ -528,6 +528,8 @@ function closeClash(run){
   var c=clashOn;clashOn=null;$('clashDlg').classList.remove('on');
   if(run&&c&&c[run])c[run]();
 }
+function TVE(id){var m=TV(id);return m===0?1440:m}
+function timeMsg(a,b){return (a!==a||b!==b)?'Hãy nhập đủ giờ bắt đầu và giờ kết thúc.':'Giờ kết thúc phải sau giờ bắt đầu.\nKết thúc đúng nửa đêm thì chọn 00:00.'}
 function hm(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
 
 /* ---------- state ---------- */
@@ -762,9 +764,12 @@ function renderQuests(){
 (function(){
   var st=Math.min(1380,Math.max(360,(new Date().getHours()+1)*60));
   TS('qStart',st);TS('qEnd',st+60);$('qDate').value=today();
+  var qDur=60;
+  function qTrack(){var a=TV('qStart'),b=TVE('qEnd');if(a===a&&b===b&&b>a)qDur=b-a}
   $('qStart').addEventListener('change',function(){
-    var a=TV('qStart');if(!(TV('qEnd')>a))TS('qEnd',a+60);
+    var a=TV('qStart');if(a===a&&!(TVE('qEnd')>a))TS('qEnd',a+qDur);qTrack();
   });
+  $('qEnd').addEventListener('change',qTrack);
   $('qSched').addEventListener('change',function(){
     ['qDate','qStart','qEnd'].forEach(function(i){$(i).disabled=!$('qSched').checked});
   });
@@ -805,8 +810,8 @@ $('qForm').addEventListener('submit',function(e){
   }
   var msg='Nhiệm vụ mới xuất hiện: '+name+'!';
   if($('qSched').checked){
-    var st=TV('qStart'),en=TV('qEnd'),dt=$('qDate').value||today();
-    if(!(en>st)){sfx('err');say('Giờ kết thúc phải sau giờ bắt đầu!');return}
+    var st=TV('qStart'),en=TVE('qEnd'),dt=$('qDate').value||today();
+    if(!(en>st)){sfx('err');say(timeMsg(st,en));return}
     var dts=[dt];
     if(q.daily)dts=repList(q,dt);
     var cl=clashLines(dts,st,en);
@@ -854,9 +859,12 @@ var MONTHS=['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','T
 var DOW=['T2','T3','T4','T5','T6','T7','CN'];
 (function(){
   TS('eStart',540);TS('eEnd',600);
+  var eDur=60;
+  function eTrack(){var a=TV('eStart'),b=TVE('eEnd');if(a===a&&b===b&&b>a)eDur=b-a}
   $('eStart').addEventListener('change',function(){
-    var a=TV('eStart');if(!(TV('eEnd')>a))TS('eEnd',a+60);
+    var a=TV('eStart');if(a===a&&!(TVE('eEnd')>a))TS('eEnd',a+eDur);eTrack();
   });
+  $('eEnd').addEventListener('change',eTrack);
 })();
 function renderCal(){
   $('calTitle').textContent=MONTHS[calM]+' '+calY;
@@ -917,8 +925,8 @@ $('btnToday').addEventListener('click',function(){sfx('click');gotoDate(today())
 $('eForm').addEventListener('submit',function(e){
   e.preventDefault();
   var name=$('eName').value.trim();if(!name){sfx('err');return}
-  var st=TV('eStart'),en=TV('eEnd');
-  if(!(en>st)){sfx('err');say('Giờ kết thúc phải sau giờ bắt đầu!');return}
+  var st=TV('eStart'),en=TVE('eEnd');
+  if(!(en>st)){sfx('err');say(timeMsg(st,en));return}
   var cl=clashLines([sel],st,en);
   if(cl.length){
     var dur=en-st,ns=findFree([sel],dur,st);
@@ -1154,8 +1162,8 @@ function renderPlan(){
   el.innerHTML=h;
 }
 $('btnAuto').addEventListener('click',function(){
-  var ws=TV('aStart'),we=TV('aEnd');
-  if(!(we-ws>=30)){sfx('err');say('Khoảng làm việc quá ngắn!');return}
+  var ws=TV('aStart'),we=TVE('aEnd');
+  if(!(we-ws>=30)){sfx('err');say((ws!==ws||we!==we)?'Hãy nhập đủ giờ bắt đầu và giờ dừng.':'Khoảng làm việc cần dài ít nhất 30 phút, và giờ dừng phải sau giờ bắt đầu.');return}
   var ad=$('aDate').value||today();
   if(ad<today()){sfx('err');say('Không thể xếp lịch cho ngày đã qua.');return}
   plan=makePlan(ad,ws,we);sfx('click');
@@ -1183,16 +1191,30 @@ function fixPlan(){
   S.events=S.events.filter(function(e){return tmp.indexOf(e)<0});
   return ok;
 }
+function planSync(){
+  var bad='';
+  if(!plan||!plan.edit)return bad;
+  plan.placed.forEach(function(p,i){
+    var sEl=$('pe'+i+'s');if(!sEl)return;
+    var a=TV('pe'+i+'s'),b=TVE('pe'+i+'e'),ok=a===a&&b===b&&b>a,li=sEl.closest('li');
+    if(li)li.style.color=ok?'':'#a00';
+    if(ok){p.start=a;p.end=b}
+    else if(!bad)bad=(a!==a||b!==b)?'Hãy nhập đủ giờ cho "'+p.q.name+'".':'"'+p.q.name+'": giờ kết thúc phải sau giờ bắt đầu.';
+  });
+  return bad;
+}
 $('autoPlan').addEventListener('change',function(e){
   var t=e.target;if(!plan||!t.classList||!t.classList.contains('pe'))return;
-  var i=+t.dataset.i,p=plan.placed[i],a=TV('pe'+i+'s'),b=TV('pe'+i+'e');
-  if(!(b>a)){sfx('err');say('Giờ kết thúc phải sau giờ bắt đầu!');renderPlan();return}
-  p.start=a;p.end=b;sfx('click');renderPlan();
+  planSync(); /* chỉ ghi nhận, không báo lỗi và không vẽ lại để gõ liên tục được; kiểm tra khi bấm Áp dụng */
 });
 $('autoPlan').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b||!plan)return;
-  if(b.id==='planEdit'){plan.edit=!plan.edit;sfx('click');renderPlan();return}
+  if(b.id==='planEdit'){
+    if(plan.edit){var bad0=planSync();if(bad0){sfx('err');say(bad0);return}}
+    plan.edit=!plan.edit;sfx('click');renderPlan();return;
+  }
   if(b.id==='planOk'){
+    var bad1=planSync();if(bad1){sfx('err');say(bad1);return}
     var pcl=planClashLines();
     if(pcl.length){
       showClash(pcl,{label:'tự dời các việc bị trùng sang khung giờ trống gần nhất'},
@@ -1203,7 +1225,7 @@ $('autoPlan').addEventListener('click',function(e){
     plan.placed.forEach(function(p){
       S.events.push({id:uid(),name:p.q.name,date:plan.date,start:p.start,end:p.end,diff:p.q.diff,done:false,qid:p.q.id});
     });
-    var n=plan.placed.length;plan=null;save();sfx('buy');
+    var n=plan.placed.length;plan=null;save();sfx('buy');renderPlan();
     say('Đã xếp '+n+' nhiệm vụ vào lịch!');renderAll();
   }else if(b.id==='planNo'){plan=null;sfx('click');renderPlan()}
 });
